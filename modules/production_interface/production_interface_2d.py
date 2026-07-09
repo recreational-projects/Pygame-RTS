@@ -15,7 +15,7 @@ from modules.units.units_2d import (
     Barracks,
     BlackMarket,
     Hangar,
-    Headquarters,
+    Headquarters2d,
     OilDerrick,
     PowerPlant,
     Refinery,
@@ -51,9 +51,9 @@ class ProductionInterface2d(_ProductionInterfaceGeneric):
         "BlackMarket": BlackMarket,
     }  # Don't move to data for now as it contains class references
 
-    hq: Headquarters
+    hq: Headquarters2d
     placing_cls: type | None = field(init=False, default=None)
-    producer: Barracks | WarFactory | Hangar | Headquarters = field(init=False)
+    producer: Barracks | WarFactory | Hangar | Headquarters2d = field(init=False)
     """Current (selected) producing building. Defaults to HQ."""
     production_timer: float | None = field(init=False, default=None)
 
@@ -187,7 +187,7 @@ class ProductionInterface2d(_ProductionInterfaceGeneric):
             if rect.collidepoint(local_pos):
                 cost = get_unit_cost(item)
                 if self.hq.credits >= cost:
-                    if isinstance(self.producer, Headquarters):
+                    if isinstance(self.producer, Headquarters2d):
                         self.placing_cls = self._STR_TO_BUILDING_CLASS[item]
                     else:
                         if len(self.producer.production_queue) < self.MAX_PRODUCTION_QUEUE_LENGTH:

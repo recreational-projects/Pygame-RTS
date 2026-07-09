@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from loguru import logger
 
+from modules.ai.ai_generic import _AiGeneric
 from modules.data_2d import TILE_SIZE
 from modules.geometry import snap_to_grid
 from modules.unit_stats.unit_stats_2d import get_unit_cost, get_unit_size
@@ -17,7 +18,7 @@ from modules.units.units_2d import (
     BlackMarket,
     Grenadier,
     Hangar,
-    Headquarters,
+    Headquarters2d,
     Infantry,
     OilDerrick,
     PowerPlant,
@@ -33,7 +34,6 @@ if TYPE_CHECKING:
     from pygame.typing import Point
 
     from modules.game_data import GameData2d
-    from modules.team import Team
     from modules.units import Unit2d
 
 BuildingType = type(
@@ -98,7 +98,7 @@ def _get_nearest_enemy_building(*, enemy_buildings: Iterable[Unit2d], from_pos: 
         return None
 
     building_weights = {
-        Headquarters: 1.0,
+        Headquarters2d: 1.0,
         Barracks: 0.8,
         WarFactory: 0.8,
         Hangar: 0.8,
@@ -119,42 +119,14 @@ def _get_nearest_enemy_building(*, enemy_buildings: Iterable[Unit2d], from_pos: 
 
 
 @dataclass(kw_only=True)
-class Ai2d:
+class Ai2d(_AiGeneric):
     """Manages autonomous decision-making: production, building, scouting, attacking.
 
     Supports personalities for varied behavior.
     """
 
-    hq: Headquarters
+    hq: Headquarters2d
     """Headquarters for the AI."""
-    preferred_build_direction: float
-    """Preferred build direction angle."""
-    allies: frozenset[Team]
-
-    # internal:
-    timer_offset = random.randint(0, 180)  # Stagger starts by up to 3 seconds (at 60 FPS)
-    interval_multiplier = random.uniform(0.7, 1.3)  # Vary speeds: 70-130% of base intervals
-    personality: Literal["AGGRESSIVE", "DEFENSIVE", "BALANCED", "RUSHER"] = random.choice(
-        ["AGGRESSIVE", "DEFENSIVE", "BALANCED", "RUSHER"]
-    )  # Random trait
-    action_timer: int = field(init=False, default=0)
-    defense_timer: int = field(init=False, default=0)
-    scout_timer: int = field(init=False, default=0)
-    attack_timer: int = field(init=False, default=0)
-
-    barracks_index: int = field(init=False, default=0)
-    warfactory_index: int = field(init=False, default=0)
-    hangar_index: int = field(init=False, default=0)
-
-    build_jitter = random.uniform(0.1, 0.5)  # Extra randomness in build angles (lower = more biased)
-    threat_level: float = field(init=False, default=0)
-    military_strength: int = field(init=False, default=0)
-    enemy_strength: int = field(init=False, default=0)
-    economy_level: int = field(init=False, default=0)
-
-    @property
-    def aggression_bias(self) -> float:
-        return 1.2 if self.personality in ["AGGRESSIVE", "RUSHER"] else 0.8 if self.personality == "DEFENSIVE" else 1.0
 
     def update(
         self,
@@ -228,7 +200,7 @@ class Ai2d:
             self.defense_timer = random.randint(0, defense_interval // 2)  # Reset with jitter
 
         enemy_hq = min(
-            (b for b in enemy_buildings if isinstance(b, Headquarters) and b.health > 0),
+            (b for b in enemy_buildings if isinstance(b, Headquarters2d) and b.health > 0),
             key=lambda b: self.hq.distance_to(b.position),
             default=None,
         )
@@ -492,7 +464,7 @@ class Ai2d:
         self,
         *,
         friendly_units: Sequence[Unit2d],
-        enemy_hq: Headquarters | None = None,
+        enemy_hq: Headquarters2d | None = None,
         enemy_buildings: Iterable[Unit2d],
         enemy_units: Iterable[Unit2d],
     ) -> None:

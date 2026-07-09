@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 
 class UnitIso(GameObjectIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team)
         self.hq = hq
         self.current_weapon_index = 0
@@ -1000,57 +1000,57 @@ class UnitIso(GameObjectIso):
 
 
 class Infantry(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Grenadier(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Marksman(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class RocketSoldier(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Tank(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class HeavyTank(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class TankDestroyer(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class MachineGunVehicle(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class RocketArtillery(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class AttackHelicopter(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
-class Headquarters(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+class HeadquartersIso(UnitIso):
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         self.credits = self._stats.starting_credits
         self.power_output = 100
@@ -1089,7 +1089,7 @@ class Headquarters(UnitIso):
 
 
 class PowerPlant(UnitIso):
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
     @override
@@ -1169,7 +1169,7 @@ class PowerPlant(UnitIso):
 
 
 class Refinery(UnitIso):
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         self.radius = 60
 
@@ -1258,7 +1258,7 @@ class Refinery(UnitIso):
 
 
 class Turret(UnitIso):
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
     @override
@@ -1356,7 +1356,7 @@ class Turret(UnitIso):
 
 
 class Barracks(UnitIso):
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None
@@ -1474,7 +1474,7 @@ class Barracks(UnitIso):
 
 
 class WarFactory(UnitIso):
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None
@@ -1589,7 +1589,7 @@ class WarFactory(UnitIso):
 
 
 class Hangar(UnitIso):
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: HeadquartersIso | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None

@@ -22,22 +22,22 @@ from modules.data_iso import (
     TILE_SIZE,
 )
 from modules.fog_of_war import FogOfWarIso
+from modules.game_data.game_data_generic import _GameDataGeneric
 from modules.geometry import check_collision, closest_point_on_rect
 from modules.particle import create_explosion_iso
 from modules.production_interface import ProductionInterfaceIso
 from modules.team import Team
 from modules.terrain_feature_iso import generate_terrain_features
 from modules.unit_stats.unit_stats_iso import get_unit_size
-from modules.units.units_iso import Headquarters, Infantry
+from modules.units.units_iso import HeadquartersIso, Infantry
 
-from .game_data_generic_functions import determine_sides, get_starting_positions
+from .game_data_generic import determine_sides, get_starting_positions
 
 if TYPE_CHECKING:
     from collections.abc import MutableMapping
 
     from pygame.typing import IntPoint, Point
 
-    from modules.particle import Particle
     from modules.projectile import ProjectileIso
     from modules.spatial_hash import SpatialHashIso
     from modules.terrain_feature_iso import TerrainFeature
@@ -45,44 +45,25 @@ if TYPE_CHECKING:
 
 
 @dataclass(kw_only=True)
-class GameDataIso:
+class GameDataIso(_GameDataGeneric):
     """Global game data for isometric game."""
 
     # init-only:
-    game_mode: InitVar[str]
     map_name: InitVar[str]
 
-    # init:
-    map_color: pg.Color
-    map_width: int
-    map_height: int
-
-    # optional:
-    spectator_mode: bool = field(default=False)
-
     # internal:
-    teams: list[Team] = field(init=False, default_factory=list)  # currently, order is important
-    alliances: dict[Team, frozenset[Team]] = field(init=False, default_factory=dict)
     global_units: pg.sprite.Group[UnitIso] = field(init=False, default_factory=pg.sprite.Group)
     global_buildings: pg.sprite.Group[UnitIso] = field(init=False, default_factory=pg.sprite.Group)
     ai_units: pg.sprite.Group[UnitIso] = field(init=False, default_factory=pg.sprite.Group)
     unit_groups: MutableMapping[Team, pg.sprite.Group[UnitIso]] = field(init=False, default_factory=dict)
     hqs: dict[Team, Any] = field(default_factory=dict)
     camera: CameraIso = field(init=False)
-    player_team: Team | None = field(init=False, default=None)
-    player_hq: Headquarters | None = field(init=False, default=None)
     player_units: pg.sprite.Group[UnitIso] = field(init=False, default_factory=pg.sprite.Group)
     ais: list[AiIso] = field(init=False, default_factory=list)
-    player_allies: frozenset[Team] = field(init=False, default_factory=frozenset)
     interface: ProductionInterfaceIso | None = field(init=False, default=None)
-    interface_rect: pg.Rect = field(init=False)
     fog_of_war: FogOfWarIso = field(init=False)
     selected_building: Any = field(init=False, default=None)
-    selecting: bool = field(init=False, default=False)
-    select_start: IntPoint | None = field(init=False, default=None)
-    select_rect: pg.Rect | None = field(init=False, default=None)
     projectiles: pg.sprite.Group[ProjectileIso] = field(init=False, default_factory=pg.sprite.Group)
-    particles: pg.sprite.Group[Particle] = field(init=False, default_factory=pg.sprite.Group)
     selected_units: pg.sprite.Group[UnitIso] = field(init=False, default_factory=pg.sprite.Group)
 
     terrain_features: list[TerrainFeature] = field(init=False, default_factory=list)
@@ -94,7 +75,15 @@ class GameDataIso:
     previous_fitness: dict[Team, int] = field(init=False, default_factory=dict)
     fitness_deltas: dict[Team, int] = field(init=False, default_factory=dict)
 
+    @property
+    def player_hq(self) -> HeadquartersIso:
+        if self.spectator_mode:
+            raise ValueError("Can't access `player_hq` in spectator mode.")
+
+        return self.hqs[self.player_team]
+
     def __post_init__(self, game_mode: str, map_name: str) -> None:
+        super().__post_init__()
         self.camera = CameraIso(
             map_width=self.map_width, map_height=self.map_height, width=SCREEN_WIDTH, height=SCREEN_HEIGHT
         )
@@ -108,7 +97,7 @@ class GameDataIso:
         )
         for i, team in enumerate(self.teams):
             pos = start_positions[i]
-            hq = Headquarters(position=pos, team=team)
+            hq = HeadquartersIso(position=pos, team=team)
             hq.map_width = self.map_width
             hq.map_height = self.map_height
             hq.game_stats["buildings_constructed"] += 1
@@ -132,9 +121,6 @@ class GameDataIso:
             self._add_initial_infantry(team)
 
         if not self.spectator_mode:
-            self.player_hq = self.hqs[Team.RED]
-            self.player_team = Team.RED
-            self.player_allies = self.alliances[self.player_team]
             self.interface = ProductionInterfaceIso(hq=self.player_hq)
             self.interface_rect = pg.Rect(SCREEN_WIDTH - 200, 0, 200, SCREEN_HEIGHT - CONSOLE_HEIGHT)
             self.player_units = self.unit_groups[Team.RED]
@@ -386,7 +372,7 @@ class GameDataIso:
 
         proposed_center = position
         has_nearby_friendly = False
-        for building in self.global_buildings:
+        for building in self.global_buildings:  # TODO: prevents movng to generic class
             if building.team == team and building.health > 0:
                 half_w_e, half_h_e = building.size[0] / 2, building.size[1] / 2
                 min_dist = max(half_w_n + half_w_e, half_h_n + half_h_e) + margin
@@ -401,4 +387,4 @@ class GameDataIso:
             if building.health > 0 and building.rect.colliderect(temp_rect):
                 return False
 
-        return has_nearby_friendly or new_building_cls.__name__ == "Headquarters"
+        return has_nearby_friendly or new_building_cls.__name__ == "Headquarters2d"

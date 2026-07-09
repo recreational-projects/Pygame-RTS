@@ -5,10 +5,11 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 from pygame.math import Vector2
 
+from modules.ai.ai_generic import _AiGeneric
 from modules.data_iso import MAP_HEIGHT, MAP_WIDTH, TILE_SIZE
 from modules.geometry import calculate_formation_positions_iso, snap_to_grid
 from modules.unit_stats.unit_stats_iso import get_unit_cost, get_unit_size
@@ -16,7 +17,7 @@ from modules.units.units_iso import (
     Barracks,
     Grenadier,
     Hangar,
-    Headquarters,
+    HeadquartersIso,
     Infantry,
     PowerPlant,
     Refinery,
@@ -30,7 +31,6 @@ if TYPE_CHECKING:
     from pygame.typing import Point
 
     from modules.game_data import GameDataIso
-    from modules.team import Team
     from modules.units import UnitIso
 
 BuildingType = type(Barracks | Hangar | PowerPlant | Refinery | Turret | WarFactory)
@@ -79,7 +79,7 @@ def _get_nearest_enemy_building(*, enemy_buildings: Iterable[UnitIso], from_pos:
         return None
 
     building_weights = {
-        Headquarters: 1.0,
+        HeadquartersIso: 1.0,
         Barracks: 0.8,
         WarFactory: 0.8,
         Hangar: 0.8,
@@ -97,36 +97,15 @@ def _get_nearest_enemy_building(*, enemy_buildings: Iterable[UnitIso], from_pos:
 
 
 @dataclass(kw_only=True)
-class AiIso:
-    hq: Headquarters
+class AiIso(_AiGeneric):
+    hq: HeadquartersIso
     """Headquarters for the AI."""
-    preferred_build_direction: float
-    """Preferred build direction angle."""
-    allies: frozenset[Team]
 
     # internal:
-    timer_offset = random.randint(0, 180)  # Stagger starts by up to 3 seconds (at 60 FPS)
-    interval_multiplier = random.uniform(0.7, 1.3)  # Vary speeds: 70-130% of base intervals
-    personality: Literal["AGGRESSIVE", "DEFENSIVE", "BALANCED", "RUSHER"] = random.choice(
-        ["AGGRESSIVE", "DEFENSIVE", "BALANCED", "RUSHER"]
-    )  # Random trait
-    action_timer: int = field(init=False, default=0)
-    defense_timer: int = field(init=False, default=0)
-    scout_timer: int = field(init=False, default=0)
-    attack_timer: int = field(init=False, default=0)
     patrol_timer: int = field(init=False, default=0)
     regroup_timer: int = field(init=False, default=0)
 
-    barracks_index: int = field(init=False, default=0)
-    warfactory_index: int = field(init=False, default=0)
-    hangar_index: int = field(init=False, default=0)
-
-    build_jitter = random.uniform(0.1, 0.5)  # Extra randomness in build angles (lower = more biased)
     economy_bias: int = field(init=False, default=1)
-    threat_level: float = field(init=False, default=0)
-    military_strength: int = field(init=False, default=0)
-    enemy_strength: int = field(init=False, default=0)
-    economy_level: int = field(init=False, default=0)
     known_enemy_pos: Point | None = field(init=False, default=None)
     nearby_enemies: list[UnitIso] = field(init=False, default_factory=list)
 
@@ -160,10 +139,6 @@ class AiIso:
         self.base_priorities = base_priorities
         self.production_priorities = base_priorities
         self.unit_counts = dict.fromkeys(base_priorities, 0)
-
-    @property
-    def aggression_bias(self) -> float:
-        return 1.2 if self.personality in ["AGGRESSIVE", "RUSHER"] else 0.8 if self.personality == "DEFENSIVE" else 1.0
 
     @property
     def formation_spacing_mult(self) -> float:
@@ -201,7 +176,7 @@ class AiIso:
 
         if int(effective_timer) % 120 == 0:
             enemy_hq = min(
-                (b for b in enemy_buildings if isinstance(b, Headquarters) and b.health > 0),
+                (b for b in enemy_buildings if isinstance(b, HeadquartersIso) and b.health > 0),
                 key=lambda b: self.hq.distance_to(b.position),
                 default=None,
             )
@@ -277,7 +252,7 @@ class AiIso:
 
         self._build_defenses(game_data=game_data)
         enemy_hq = min(
-            (b for b in enemy_buildings if isinstance(b, Headquarters) and b.health > 0),
+            (b for b in enemy_buildings if isinstance(b, HeadquartersIso) and b.health > 0),
             key=lambda b: self.hq.distance_to(b.position),
             default=None,
         )
@@ -332,7 +307,7 @@ class AiIso:
         self.power_target = max(2, int((self.resource_target + self.military_target) * 0.4 * self.expansion_factor))
         self.defense_target = max(2, int(self.total_buildings * 0.15 * self.expansion_factor))
         enemy_hq = min(
-            (b for b in enemy_buildings if isinstance(b, Headquarters) and b.health > 0),
+            (b for b in enemy_buildings if isinstance(b, HeadquartersIso) and b.health > 0),
             key=lambda b: self.hq.distance_to(b.position),
             default=None,
         )
@@ -599,7 +574,7 @@ class AiIso:
         self,
         *,
         friendly_units: Sequence[UnitIso],
-        enemy_hq: Headquarters | None = None,
+        enemy_hq: HeadquartersIso | None = None,
         enemy_buildings: Sequence[UnitIso],
         enemy_units: Iterable[UnitIso],
         map_width: int = MAP_WIDTH,

@@ -2,12 +2,61 @@
 
 from __future__ import annotations
 
+from dataclasses import InitVar, dataclass, field
 from typing import TYPE_CHECKING
+
+import pygame as pg
 
 from modules.team import Team
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from pygame.typing import IntPoint
+
+    from modules.particle import Particle
+
+
+@dataclass(kw_only=True)
+class _GameDataGeneric:
+    """Global game data for 2d game."""
+
+    # init-only:
+    game_mode: InitVar[str]
+
+    # init:
+    map_color: pg.Color
+    map_width: int
+    map_height: int
+
+    # optional:
+    spectator_mode: bool = field(default=False)
+
+    # internal:
+    teams: list[Team] = field(init=False, default_factory=list)  # currently, order is important
+    alliances: dict[Team, frozenset[Team]] = field(init=False, default_factory=dict)
+    interface_rect: pg.Rect = field(init=False)
+    selecting: bool = field(init=False, default=False)
+    select_start: IntPoint | None = field(init=False, default=None)
+    select_rect: pg.Rect | None = field(init=False, default=None)
+    particles: pg.sprite.Group[Particle] = field(init=False, default_factory=pg.sprite.Group)
+
+    @property
+    def player_team(self) -> Team:
+        if self.spectator_mode:
+            raise ValueError("Can't access `player_team` in spectator mode.")
+
+        return Team.RED
+
+    @property
+    def player_allies(self) -> frozenset[Team]:
+        if self.spectator_mode:
+            raise ValueError("Can't access `player_allies` in spectator mode.")
+
+        return self.alliances[self.player_team]
+
+    def __post_init__(self, *args: str, **kwargs: str) -> None:
+        pass
 
 
 def determine_sides(game_mode: str) -> tuple[list[Team], list[Team]]:

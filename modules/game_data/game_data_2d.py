@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import InitVar, dataclass, field
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import pygame as pg
@@ -14,14 +14,15 @@ from modules.ai import Ai2d
 from modules.camera import Camera2d
 from modules.data_2d import CONSOLE_HEIGHT, SCREEN_HEIGHT, SCREEN_WIDTH, STARTING_POSITIONS_EDGE_OFFSET, TILE_SIZE
 from modules.fog_of_war import FogOfWar2d
+from modules.game_data.game_data_generic import _GameDataGeneric
 from modules.geometry import check_collision, closest_point_on_rect
-from modules.particle import Particle, create_explosion_2d
+from modules.particle import create_explosion_2d
 from modules.production_interface import ProductionInterface2d
 from modules.team import Team
 from modules.unit_stats.unit_stats_2d import get_unit_size
-from modules.units.units_2d import Headquarters, Infantry
+from modules.units.units_2d import Headquarters2d, Infantry
 
-from .game_data_generic_functions import determine_sides, get_starting_positions
+from .game_data_generic import determine_sides, get_starting_positions
 
 if TYPE_CHECKING:
     from collections.abc import MutableMapping
@@ -34,46 +35,33 @@ if TYPE_CHECKING:
 
 
 @dataclass(kw_only=True)
-class GameData2d:
+class GameData2d(_GameDataGeneric):
     """Global game data for 2d game."""
 
-    # init-only:
-    game_mode: InitVar[str]
-
-    # init:
-    map_color: pg.Color
-    map_width: int
-    map_height: int
-
-    # optional:
-    spectator_mode: bool = field(default=False)
-
     # internal:
-    teams: list[Team] = field(init=False, default_factory=list)  # currently, order is important
-    alliances: dict[Team, frozenset[Team]] = field(init=False, default_factory=dict)
     global_units: pg.sprite.Group[Unit2d] = field(init=False, default_factory=pg.sprite.Group)
     global_buildings: pg.sprite.Group[Unit2d] = field(init=False, default_factory=pg.sprite.Group)
     ai_units: pg.sprite.Group[Unit2d] = field(init=False, default_factory=pg.sprite.Group)
     unit_groups: MutableMapping[Team, pg.sprite.Group[Unit2d]] = field(init=False, default_factory=dict)
     hqs: dict[Team, Any] = field(init=False, default_factory=dict)
     camera: Camera2d = field(init=False)
-    player_team: Team | None = field(init=False, default=None)
-    player_hq: Headquarters | None = field(init=False, default=None)
     player_units: pg.sprite.Group[Unit2d] = field(init=False, default_factory=pg.sprite.Group)
     ais: list[Ai2d] = field(init=False, default_factory=list)
-    player_allies: frozenset[Team] = field(init=False, default_factory=frozenset)
     interface: ProductionInterface2d | None = field(init=False, default=None)
-    interface_rect: pg.Rect = field(init=False)
     fog_of_war: FogOfWar2d = field(init=False)
     selected_building: Any = field(init=False, default=None)
-    selecting: bool = field(init=False, default=False)
-    select_start: IntPoint | None = field(init=False, default=None)
-    select_rect: pg.Rect | None = field(init=False, default=None)
     projectiles: pg.sprite.Group[Projectile2d] = field(init=False, default_factory=pg.sprite.Group)
-    particles: pg.sprite.Group[Particle] = field(init=False, default_factory=pg.sprite.Group)
     selected_units: pg.sprite.Group[Unit2d] = field(init=False, default_factory=pg.sprite.Group)
 
+    @property
+    def player_hq(self) -> Headquarters2d:
+        if self.spectator_mode:
+            raise ValueError("Can't access `player_hq` in spectator mode.")
+
+        return self.hqs[self.player_team]
+
     def __post_init__(self, game_mode: str) -> None:
+        super().__post_init__()
         self.camera = Camera2d(
             map_width=self.map_width, map_height=self.map_height, width=SCREEN_WIDTH, height=SCREEN_HEIGHT
         )
@@ -87,7 +75,7 @@ class GameData2d:
         )
         for i, team in enumerate(self.teams):
             pos = start_positions[i]
-            hq = Headquarters(position=pos, team=team)
+            hq = Headquarters2d(position=pos, team=team)
             hq.game_stats["buildings_constructed"] += 1
             hq.rally_point = Vector2(pos[0] + (100 if pos[0] < self.map_width / 2 else -100), pos[1])
             self.hqs[team] = hq
@@ -108,9 +96,6 @@ class GameData2d:
             self.ais.append(Ai2d(hq=self.hqs[team], preferred_build_direction=build_dir, allies=self.alliances[team]))
 
         if not self.spectator_mode:
-            self.player_hq = self.hqs[Team.RED]
-            self.player_team = Team.RED
-            self.player_allies = self.alliances[self.player_team]
             self.interface = ProductionInterface2d(hq=self.player_hq)
             self.interface_rect = pg.Rect(SCREEN_WIDTH - 200, 0, 200, SCREEN_HEIGHT - CONSOLE_HEIGHT)
             self.player_units = self.unit_groups[Team.RED]
@@ -361,7 +346,7 @@ class GameData2d:
 
         proposed_center = position
         has_nearby_friendly = False
-        for building in self.global_buildings:
+        for building in self.global_buildings:  # TODO: prevents movng to generic class
             if building.team == team and building.health > 0:
                 # Dynamic min_dist based on sizes + margin
                 half_w_e, half_h_e = building.size[0] / 2, building.size[1] / 2
@@ -377,4 +362,4 @@ class GameData2d:
             if building.health > 0 and building.rect.colliderect(temp_rect):
                 return False
 
-        return has_nearby_friendly or new_building_cls.__name__ == "Headquarters"
+        return has_nearby_friendly or new_building_cls.__name__ == "Headquarters2d"

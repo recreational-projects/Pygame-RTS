@@ -172,7 +172,7 @@ UNIT_CLASSES = {
         "turret_offset": (12, 0),
         "barrel_offset": (6, 0),
     },
-    "Headquarters": {
+    "Headquarters2d": {
         "cost": 1000,
         "starting_credits": 7500,
         "hp": 500,

@@ -11,7 +11,7 @@ from modules.data import UNIT_BUTTON_LABELS
 from modules.data_iso import SCREEN_WIDTH
 from modules.fonts import FONT_MEDIUM
 from modules.unit_stats.unit_stats_iso import get_unit_cost
-from modules.units.units_iso import Barracks, Hangar, Headquarters, PowerPlant, Refinery, Turret, WarFactory
+from modules.units.units_iso import Barracks, Hangar, HeadquartersIso, PowerPlant, Refinery, Turret, WarFactory
 
 from .production_interface_generic import _ProductionInterfaceGeneric
 
@@ -32,10 +32,10 @@ class ProductionInterfaceIso(_ProductionInterfaceGeneric):
         "Refinery": Refinery,
     }  # Don't move to data for now as it contains class references
 
-    hq: Headquarters
+    hq: HeadquartersIso
     surface: pg.Surface = field(init=False)
     placing_cls: type | None = field(init=False, default=None)
-    producer: Barracks | WarFactory | Hangar | Headquarters = field(init=False)
+    producer: Barracks | WarFactory | Hangar | HeadquartersIso = field(init=False)
     """Current (selected) producing building. Defaults to HQ."""
 
     def __post_init__(self) -> None:
@@ -138,7 +138,7 @@ class ProductionInterfaceIso(_ProductionInterfaceGeneric):
             if rect.collidepoint(local_pos):
                 cost = get_unit_cost(item)
                 if self.hq.credits >= cost:
-                    if isinstance(self.producer, Headquarters):
+                    if isinstance(self.producer, HeadquartersIso):
                         self.placing_cls = self._STR_TO_BUILDING_CLASS[item]
                     else:
                         if len(self.producer.production_queue) < self.MAX_PRODUCTION_QUEUE_LENGTH:

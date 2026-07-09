@@ -319,7 +319,7 @@ UNIT_CLASSES = {
         "hull_rotation_speed": 0.08,
         "turret_rotation_speed": 0.2,
     },
-    "Headquarters": {
+    "HeadquartersIso": {
         "cost": 1000,
         "starting_credits": 7500,
         "hp": 500,

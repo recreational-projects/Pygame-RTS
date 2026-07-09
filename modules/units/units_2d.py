@@ -31,7 +31,7 @@ class Unit2d(GameObject2d):
     Extends GameObject with movement, combat, production, income.
     """
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         """Unit base: loads stats from UNIT_CLASSES, sets up drawing, handles production/income if applicable.
 
         :param position: Initial position.
@@ -39,7 +39,7 @@ class Unit2d(GameObject2d):
         :param hq: Optional Headquarters reference.
         """
         super().__init__(position=position, team=team)
-        self.hq: Headquarters | None = hq
+        self.hq: Headquarters2d | None = hq
         self.current_weapon_index = 0
         self.attack_target: Unit2d | None = None
         self.last_shot_time = 0
@@ -499,49 +499,49 @@ class Unit2d(GameObject2d):
 class Infantry(Unit2d):
     """Infantry unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Tank(Unit2d):
     """Tank unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Grenadier(Unit2d):
     """Grenadier unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class MachineGunVehicle(Unit2d):
     """Machine Gun Vehicle unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class RocketArtillery(Unit2d):
     """Rocket Artillery unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class AttackHelicopter(Unit2d):
     """Attack Helicopter unit class."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
-class Headquarters(Unit2d):
+class Headquarters2d(Unit2d):
     """Headquarters building: main base with credits, power management, building placement."""
 
-    def __init__(self, *, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, *, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # HQ-specific: starts with credits, manages power, building placement queue.
         self.credits = self._stats.starting_credits
@@ -581,7 +581,7 @@ class Headquarters(Unit2d):
 class Barracks(Unit2d):
     """Barracks building: produces infantry units."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None
@@ -590,7 +590,7 @@ class Barracks(Unit2d):
 class WarFactory(Unit2d):
     """War Factory building: produces ground vehicles."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None
@@ -599,7 +599,7 @@ class WarFactory(Unit2d):
 class Hangar(Unit2d):
     """Hangar building: produces air units."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         # pyrefly: ignore [implicit-any-attribute]
         self.parent_hq = None
@@ -608,21 +608,21 @@ class Hangar(Unit2d):
 class PowerPlant(Unit2d):
     """Power Plant building: provides power."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class OilDerrick(Unit2d):
     """Oil Derrick building: generates income from oil."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Refinery(Unit2d):
     """Refinery building: processes oil for income."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
         self.radius = 60
 
@@ -630,19 +630,19 @@ class Refinery(Unit2d):
 class ShaleFracker(Unit2d):
     """Shale Fracker building: extracts shale for income."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class BlackMarket(Unit2d):
     """Black Market building: illicit income source."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)
 
 
 class Turret(Unit2d):
     """Defensive turret building: auto-fires on enemies."""
 
-    def __init__(self, position: Point, team: Team, hq: Headquarters | None = None) -> None:
+    def __init__(self, position: Point, team: Team, hq: Headquarters2d | None = None) -> None:
         super().__init__(position=position, team=team, hq=hq)

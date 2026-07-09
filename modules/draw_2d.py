@@ -370,7 +370,7 @@ def _draw_attackhelicopter(
 
 
 def _create_headquarters_image(size: Point, team: Team) -> pg.Surface:
-    """Static building image for Headquarters: multi-story with windows, antenna, flag.
+    """Static building image for Headquarters2d: multi-story with windows, antenna, flag.
 
     :param size: Tuple of (width, height) for the surface.
     :param team: The team enum for color selection.
@@ -1383,7 +1383,7 @@ COMPLEX_DRAW_RECIPES = {
 
 # Static image recipes for buildings
 BUILDING_DRAW_RECIPES = {
-    "Headquarters": _create_headquarters_image,
+    "Headquarters2d": _create_headquarters_image,
     "Barracks": _create_barracks_image,
     "WarFactory": _create_warfactory_image,
     "Hangar": _create_hangar_image,
